@@ -1,0 +1,105 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+const quizCategories = [
+  { id: 1, title: 'Competency 1' },
+  { id: 2, title: 'Competency 2' },
+  { id: 3, title: 'Competency 3' },
+  { id: 4, title: 'Competency 4' },
+  { id: 5, title: 'Competency 5' },
+  { id: 6, title: 'Competency 6' },
+];
+
+export default function QuizScreen() {
+  const router = useRouter();
+
+  const handleQuizPress = (quizId: number, title: string) => {
+    router.push(`/competency-details?id=${quizId}&title=${encodeURIComponent(title)}`);
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Competency Quizzes</Text>
+        <Text style={styles.subtitle}>Study and test your knowledge</Text>
+      </View>
+      
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.cardsContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        {quizCategories.map((quiz) => (
+          <TouchableOpacity
+            key={quiz.id}
+            style={styles.card}
+            onPress={() => handleQuizPress(quiz.id, quiz.title)}
+            activeOpacity={0.7}
+          >
+            <View style={styles.cardContent}>
+              <Text style={styles.cardTitle}>{quiz.title}</Text>
+              <Text style={styles.cardSubtitle}>Tap to view content</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#888" />
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#25292e',
+  },
+  header: {
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 15,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#aaa',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  cardsContainer: {
+    padding: 15,
+    paddingBottom: 30,
+  },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2f3439',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  cardContent: {
+    flex: 1,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  cardSubtitle: {
+    fontSize: 13,
+    color: '#999',
+  },
+});

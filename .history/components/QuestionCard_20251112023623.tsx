@@ -1,0 +1,209 @@
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+interface QuestionCardProps {
+  questionNumber: number;
+  totalQuestions: number;
+  question: string;
+  options: string[];
+  onAnswer: (selectedAnswer: string) => void;
+}
+
+export default function QuestionCard({
+  questionNumber,
+  totalQuestions,
+  question,
+  options,
+  onAnswer,
+}: QuestionCardProps) {
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+  const handleOptionSelect = (option: string) => {
+    setSelectedOption(option);
+  };
+
+  const handleSubmit = () => {
+    if (selectedOption) {
+      onAnswer(selectedOption);
+      setSelectedOption(null); // Reset for next question
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Progress indicator */}
+      <View style={styles.progressContainer}>
+        <Text style={styles.progressText}>
+          Question {questionNumber} of {totalQuestions}
+        </Text>
+        <View style={styles.progressBar}>
+          <View 
+            style={[
+              styles.progressFill, 
+              { width: `${(questionNumber / totalQuestions) * 100}%` }
+            ]} 
+          />
+        </View>
+      </View>
+
+      {/* Question */}
+      <View style={styles.questionContainer}>
+        <Text style={styles.questionText}>{question}</Text>
+      </View>
+
+      {/* Options */}
+      <View style={styles.optionsContainer}>
+        {options.map((option, index) => (
+          <TouchableOpacity
+            key={index}
+            style={[
+              styles.optionButton,
+              selectedOption === option && styles.optionButtonSelected,
+            ]}
+            onPress={() => handleOptionSelect(option)}
+            activeOpacity={0.7}
+          >
+            <View style={styles.optionContent}>
+              <View style={[
+                styles.radioCircle,
+                selectedOption === option && styles.radioCircleSelected,
+              ]}>
+                {selectedOption === option && (
+                  <View style={styles.radioInnerCircle} />
+                )}
+              </View>
+              <Text style={[
+                styles.optionText,
+                selectedOption === option && styles.optionTextSelected,
+              ]}>
+                {option}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Next Button */}
+      <TouchableOpacity
+        style={[
+          styles.nextButton,
+          !selectedOption && styles.nextButtonDisabled,
+        ]}
+        onPress={handleSubmit}
+        disabled={!selectedOption}
+        activeOpacity={0.8}
+      >
+        <Text style={[
+          styles.nextButtonText,
+          !selectedOption && styles.nextButtonTextDisabled,
+        ]}>
+          {questionNumber === totalQuestions ? 'Finish Quiz' : 'Next Question'}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+  },
+  progressContainer: {
+    marginBottom: 30,
+  },
+  progressText: {
+    color: '#aaa',
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  progressBar: {
+    height: 6,
+    backgroundColor: '#2f3439',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#ffd33d',
+    borderRadius: 3,
+  },
+  questionContainer: {
+    backgroundColor: '#2f3439',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 25,
+  },
+  questionText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '600',
+    lineHeight: 26,
+  },
+  optionsContainer: {
+    flex: 1,
+    marginBottom: 20,
+  },
+  optionButton: {
+    backgroundColor: '#2f3439',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 2,
+    borderColor: '#2f3439',
+  },
+  optionButtonSelected: {
+    borderColor: '#ffd33d',
+    backgroundColor: '#3a3f44',
+  },
+  optionContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  radioCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#666',
+    marginRight: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioCircleSelected: {
+    borderColor: '#ffd33d',
+  },
+  radioInnerCircle: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#ffd33d',
+  },
+  optionText: {
+    color: '#ddd',
+    fontSize: 16,
+    flex: 1,
+  },
+  optionTextSelected: {
+    color: '#fff',
+    fontWeight: '500',
+  },
+  nextButton: {
+    backgroundColor: '#ffd33d',
+    borderRadius: 12,
+    padding: 18,
+    alignItems: 'center',
+  },
+  nextButtonDisabled: {
+    backgroundColor: '#3a3f44',
+  },
+  nextButtonText: {
+    color: '#25292e',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  nextButtonTextDisabled: {
+    color: '#666',
+  },
+});
